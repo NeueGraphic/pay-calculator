@@ -7,14 +7,29 @@ interface TaxBracket {
   base: number // tax on income at min
 }
 
-// Stage 3 brackets — same for FY24-25 and FY25-26
-const RESIDENT_BRACKETS: TaxBracket[] = [
+// Stage 3 brackets: FY24-25 and FY25-26 (16% second bracket)
+const RESIDENT_BRACKETS_STAGE3: TaxBracket[] = [
   { min: 0,       max: 18200,   rate: 0.00, base: 0 },
   { min: 18201,   max: 45000,   rate: 0.16, base: 0 },
   { min: 45001,   max: 135000,  rate: 0.30, base: 4288 },
   { min: 135001,  max: 190000,  rate: 0.37, base: 31288 },
   { min: 190001,  max: Infinity, rate: 0.45, base: 51638 },
 ]
+
+// FY26-27: second bracket cut from 16% to 15% from 1 July 2026
+const RESIDENT_BRACKETS_2627: TaxBracket[] = [
+  { min: 0,       max: 18200,   rate: 0.00, base: 0 },
+  { min: 18201,   max: 45000,   rate: 0.15, base: 0 },
+  { min: 45001,   max: 135000,  rate: 0.30, base: 4020 },
+  { min: 135001,  max: 190000,  rate: 0.37, base: 31020 },
+  { min: 190001,  max: Infinity, rate: 0.45, base: 51370 },
+]
+
+const RESIDENT_BRACKETS: Record<FY, TaxBracket[]> = {
+  '2425': RESIDENT_BRACKETS_STAGE3,
+  '2526': RESIDENT_BRACKETS_STAGE3,
+  '2627': RESIDENT_BRACKETS_2627,
+}
 
 // Non-resident brackets (no tax-free threshold, no LITO)
 const NON_RESIDENT_BRACKETS: TaxBracket[] = [
@@ -23,9 +38,9 @@ const NON_RESIDENT_BRACKETS: TaxBracket[] = [
   { min: 190001,  max: Infinity, rate: 0.45, base: 60850 },
 ]
 
-export function calcRawIncomeTax(income: number, isResident: boolean): number {
+export function calcRawIncomeTax(income: number, isResident: boolean, fy: FY): number {
   if (income <= 0) return 0
-  const brackets = isResident ? RESIDENT_BRACKETS : NON_RESIDENT_BRACKETS
+  const brackets = isResident ? RESIDENT_BRACKETS[fy] : NON_RESIDENT_BRACKETS
   const bracket = brackets.findLast((b) => income >= b.min) ?? brackets[0]
   return bracket.base + (income - bracket.min + 1) * bracket.rate
 }
@@ -40,7 +55,7 @@ export function calcLITO(income: number): number {
   return 0
 }
 
-export function calcIncomeTax(income: number, isResident: boolean, claimTFT: boolean, _fy: FY): number {
+export function calcIncomeTax(income: number, isResident: boolean, claimTFT: boolean, fy: FY): number {
   if (income <= 0) return 0
 
   // If no TFN / not claiming TFT: withhold at 47% (resident) or 45% (non-resident)
@@ -48,19 +63,21 @@ export function calcIncomeTax(income: number, isResident: boolean, claimTFT: boo
     return income * (isResident ? 0.47 : 0.45)
   }
 
-  const rawTax = calcRawIncomeTax(income, isResident)
+  const rawTax = calcRawIncomeTax(income, isResident, fy)
 
   // Apply LITO for residents only
   const lito = isResident ? calcLITO(income) : 0
   return Math.max(0, rawTax - lito)
 }
 
-export function getMarginalRate(income: number, isResident: boolean): number {
+export function getMarginalRate(income: number, isResident: boolean, fy: FY): number {
   if (income <= 0) return 0
-  const brackets = isResident ? RESIDENT_BRACKETS : NON_RESIDENT_BRACKETS
+  const brackets = isResident ? RESIDENT_BRACKETS[fy] : NON_RESIDENT_BRACKETS
   const bracket = brackets.findLast((b) => income >= b.min) ?? brackets[0]
   return bracket.rate * 100
 }
 
-// Export brackets for TaxBracketViz
-export const TAX_BRACKETS = RESIDENT_BRACKETS
+// Brackets for TaxBracketViz
+export function getTaxBrackets(fy: FY): TaxBracket[] {
+  return RESIDENT_BRACKETS[fy]
+}

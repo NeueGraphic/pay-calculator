@@ -30,7 +30,7 @@ export function calculate(inputs: CalcInputs): CalcResult {
   const totalDeductions = incomeTax + medicareLevy + hecsRepayment
   const netAnnual = grossAnnual - totalDeductions
   const effectiveTaxRate = (totalDeductions / grossAnnual) * 100
-  const marginalRate = getMarginalRate(grossAnnual, isResident)
+  const marginalRate = getMarginalRate(grossAnnual, isResident, fy)
 
   return {
     grossAnnual,

@@ -1,8 +1,8 @@
-import { useRef, useLayoutEffect, useState } from 'react'
+import { useRef, useLayoutEffect, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 
 interface Option<T extends string> {
-  label: string
+  label: ReactNode
   value: T
 }
 
@@ -25,12 +25,19 @@ export function SegmentedControl<T extends string>({
   useLayoutEffect(() => {
     const container = containerRef.current
     if (!container) return
-    const activeIndex = options.findIndex(o => o.value === value)
-    const buttons = container.querySelectorAll<HTMLButtonElement>('button')
-    const btn = buttons[activeIndex]
-    if (btn) {
-      setPillStyle({ left: btn.offsetLeft, width: btn.offsetWidth })
+    const measure = () => {
+      const activeIndex = options.findIndex(o => o.value === value)
+      const buttons = container.querySelectorAll<HTMLButtonElement>('button')
+      const btn = buttons[activeIndex]
+      if (btn) {
+        setPillStyle({ left: btn.offsetLeft, width: btn.offsetWidth })
+      }
     }
+    measure()
+    // Labels can change width across breakpoints, so re-measure on resize
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [value, options])
 
   const py = size === 'sm' ? 'py-1' : 'py-1.5'

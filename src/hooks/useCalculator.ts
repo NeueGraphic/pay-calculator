@@ -18,7 +18,7 @@ const DEFAULT_STATE: CalculatorState = {
   incomeType: 'annual',
   hoursPerWeek: 38,
   payPeriod: 'monthly',
-  fy: '2526',
+  fy: '2627',
   hasHECS: false,
   isResident: true,
   claimTFT: true,

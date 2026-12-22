@@ -1,5 +1,5 @@
 export type PayPeriod = 'weekly' | 'fortnightly' | 'monthly' | 'annual'
-export type FY = '2425' | '2526'
+export type FY = '2425' | '2526' | '2627'
 export type IncomeType = 'annual' | 'hourly'
 
 export interface CalcInputs {

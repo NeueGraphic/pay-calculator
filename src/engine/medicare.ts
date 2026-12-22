@@ -8,7 +8,9 @@ interface MedicareThresholds {
 
 const THRESHOLDS: Record<FY, MedicareThresholds> = {
   '2425': { lower: 27222, upper: 34027, phaseInRate: 0.10 },
-  '2526': { lower: 29207, upper: 36509, phaseInRate: 0.10 },
+  '2526': { lower: 28011, upper: 35013, phaseInRate: 0.10 },
+  // FY26-27 thresholds are set in the May 2027 Budget; FY25-26 figures until then
+  '2627': { lower: 28011, upper: 35013, phaseInRate: 0.10 },
 }
 
 export function calcMedicareLevy(income: number, isResident: boolean, fy: FY): number {

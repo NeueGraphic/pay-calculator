@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useCalculator } from './hooks/useCalculator'
 import { SalaryInput } from './components/SalaryInput'
 import { SegmentedControl } from './components/SegmentedControl'
@@ -14,9 +15,18 @@ const payPeriodOptions: Array<{ label: string; value: PayPeriod }> = [
   { label: 'Annual', value: 'annual' },
 ]
 
-const fyOptions: Array<{ label: string; value: FY }> = [
-  { label: 'FY24–25', value: '2425' },
-  { label: 'FY25–26', value: '2526' },
+// "FY" is hidden on phones so the three years fit beside the title
+const fyLabel = (years: string) => (
+  <>
+    <span className="hidden sm:inline">FY</span>
+    {years}
+  </>
+)
+
+const fyOptions: Array<{ label: ReactNode; value: FY }> = [
+  { label: fyLabel('24/25'), value: '2425' },
+  { label: fyLabel('25/26'), value: '2526' },
+  { label: fyLabel('26/27'), value: '2627' },
 ]
 
 export default function App() {
@@ -102,7 +112,7 @@ export default function App() {
         />
 
         {/* Tax bracket visualizer */}
-        <TaxBracketViz grossAnnual={grossAnnual} />
+        <TaxBracketViz grossAnnual={grossAnnual} fy={state.fy} />
 
         {/* Footer */}
         <div className="text-center pb-8">

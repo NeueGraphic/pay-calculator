@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { TAX_BRACKETS } from '../engine/tax'
+import { getTaxBrackets } from '../engine/tax'
+import type { FY } from '../engine/types'
 
 interface TaxBracketVizProps {
   grossAnnual: number
+  fy: FY
 }
 
 const BRACKET_COLORS = [
   'bg-[#34C759]',  // 0%  — green
-  'bg-[#FF9500]',  // 16% — orange
+  'bg-[#FF9500]',  // 15 or 16% — orange
   'bg-[#FF6B35]',  // 30% — amber-orange
   'bg-[#FF3B30]',  // 37% — red
   'bg-[#AF1D14]',  // 45% — deep red
@@ -16,7 +18,8 @@ const BRACKET_COLORS = [
 
 const MAX_DISPLAY = 200000
 
-export function TaxBracketViz({ grossAnnual }: TaxBracketVizProps) {
+export function TaxBracketViz({ grossAnnual, fy }: TaxBracketVizProps) {
+  const TAX_BRACKETS = getTaxBrackets(fy)
   const [open, setOpen] = useState(false)
 
   const markerPct = Math.min((grossAnnual / MAX_DISPLAY) * 100, 100)
